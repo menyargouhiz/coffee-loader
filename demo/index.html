@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coffee Loader – démo</title>
+<style>
+  :root{--bg:#fffaf3;--text:#2b1a12;--muted:#6b5a4e;--accent:#b8651b;--line:#e6d8c6;--code:#f3e8d8}
+  @media (prefers-color-scheme:dark){:root{--bg:#1c120d;--text:#f6ebdc;--muted:#c2ad99;--accent:#e8974a;--line:#3d2b20;--code:#2a1b13}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:640px;margin:0 auto;padding:40px 20px 64px}
+  h1{font:700 2.4rem/1.15 Georgia,"Times New Roman",serif;margin:0 0 12px}
+  h2{font:700 1.2rem Georgia,serif;margin:36px 0 10px}
+  p{margin:0 0 12px;color:var(--muted)}
+  fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+  legend{padding:0 6px;font-weight:600}
+  label{margin-right:16px;display:inline-block}
+  .row{display:flex;flex-wrap:wrap;gap:10px}
+  button{padding:10px 16px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  button.alt{background:transparent;color:var(--text)}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  input[type=range]{width:100%}
+  pre{background:var(--code);padding:14px;border-radius:10px;overflow-x:auto;font-size:.88rem;color:var(--text)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Une pause café pendant que ça charge</h1>
+  <p>Une modale de chargement accessible, sans dépendance. Essayez les trois modes ci-dessous.</p>
+
+  <fieldset>
+    <legend>Boisson</legend>
+    <label><input type="radio" name="drink" value="espresso" checked> Espresso</label>
+    <label><input type="radio" name="drink" value="long"> Café long</label>
+    <label><input type="radio" name="drink" value="cappuccino"> Cappuccino</label>
+  </fieldset>
+
+  <div class="row">
+    <button id="btn-indeterminate" type="button">Durée inconnue (5 s)</button>
+    <button id="btn-progress" type="button">Progression réelle</button>
+  </div>
+
+  <h2>Contrôle manuel</h2>
+  <p>Ouvrez la modale, puis faites varier la progression.</p>
+  <div class="row">
+    <button id="btn-start" class="alt" type="button">start()</button>
+    <button id="btn-stop" class="alt" type="button">stop()</button>
+  </div>
+  <p><label for="slider">setProgress : <output id="val">40</output> %</label></p>
+  <input id="slider" type="range" min="0" max="100" value="40">
+
+  <h2>Utilisation</h2>
+<pre><code>import { CoffeeLoader } from "@menyargouhiz/coffee-loader";
+
+const loader = new CoffeeLoader({ drink: "cappuccino" });
+loader.start();            // durée inconnue
+loader.setProgress(60);    // progression réelle
+loader.stop();             // café prêt, la modale se ferme</code></pre>
+</main>
+
+<script type="module">
+  import { CoffeeLoader } from "../src/index.js";
+
+  const drink = () => document.querySelector("input[name=drink]:checked").value;
+  let current = null;
+  const make = (extra = {}) => {
+    if (current) current.destroy();
+    current = new CoffeeLoader({ drink: drink(), dismissible: true, ...extra });
+    return current;
+  };
+
+  document.getElementById("btn-indeterminate").onclick = () => {
+    const l = make().start();
+    setTimeout(() => l.stop(), 5000);
+  };
+
+  document.getElementById("btn-progress").onclick = () => {
+    const l = make().start();
+    let p = 0;
+    const t = setInterval(() => {
+      p += Math.random() * 9;
+      l.setProgress(p);
+      if (p >= 100) clearInterval(t);
+    }, 350);
+  };
+
+  document.getElementById("btn-start").onclick = () => make({ autoStop: false }).start();
+  document.getElementById("btn-stop").onclick = () => current && current.stop();
+
+  const slider = document.getElementById("slider");
+  slider.oninput = () => {
+    document.getElementById("val").textContent = slider.value;
+    if (!current || !current.isOpen) make({ autoStop: false }).start();
+    current.setProgress(slider.value);
+  };
+</script>
+</body>
+</html>
