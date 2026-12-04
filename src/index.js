@@ -32,7 +32,8 @@ const DEFAULTS = {
   onDone: null,
   colors: {
     machine: "#1d4a33", // vert profond des paquets Litha
-    accent: "#a8741f", // or des capsules
+    accent: "#a8741f", // or des capsules (focus, détails)
+    progress: "#2e7d4f", // vert de la barre de progression
     glass: "#ffffff",
     background: "#f7f2e8", // crème
     text: "#16372a",
@@ -62,7 +63,7 @@ const CSS = `
 .clm-done .clm-stream{display:none}
 .clm-status{min-height:3em;margin:10px 0 8px;font-size:.95rem;line-height:1.4;color:var(--clm-text)}
 .clm-bar{height:8px;border-radius:99px;overflow:hidden;background:rgba(127,127,127,.25)}
-.clm-bar-fill{height:100%;width:0;border-radius:99px;background:var(--clm-accent);transition:width .4s ease}
+.clm-bar-fill{height:100%;width:0;border-radius:99px;background:var(--clm-progress);transition:width .4s ease}
 .clm-indeterminate .clm-bar-fill{width:40%;animation:clm-slide 1.4s ease-in-out infinite}
 .clm-close{margin-top:14px;padding:8px 16px;border:2px solid var(--clm-machine);border-radius:10px;background:transparent;color:var(--clm-text);font:inherit;cursor:pointer}
 .clm-close:focus-visible{outline:3px solid var(--clm-accent);outline-offset:2px}
@@ -174,6 +175,7 @@ export class CoffeeLoader {
     overlay.style.setProperty("--clm-z", o.zIndex);
     overlay.style.setProperty("--clm-machine", o.colors.machine);
     overlay.style.setProperty("--clm-accent", o.colors.accent);
+    overlay.style.setProperty("--clm-progress", o.colors.progress);
     overlay.style.setProperty("--clm-glass", o.colors.glass);
     overlay.style.setProperty("--clm-bg", o.colors.background);
     overlay.style.setProperty("--clm-text", o.colors.text);

@@ -71,7 +71,8 @@ await loader.stop(); // retourne une Promise, résolue une fois la modale fermé
 new CoffeeLoader({
   colors: {
     machine: "#2b1a12",
-    accent: "#d9822b",
+    accent: "#a8741f",
+    progress: "#2e7d4f", // barre de progression
     glass: "#fdf6ec",
     background: "#fffaf3",
     text: "#2b1a12",
