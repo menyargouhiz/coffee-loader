@@ -1,18 +1,38 @@
 {
-  "name": "@menyargouhiz/coffee-loader",
-  "version": "1.0.3",
+  "name": "hamroun-coffee-loader",
+  "version": "1.0.0",
   "description": "Accessible, framework-agnostic coffee machine loading modal. Zero dependencies.",
   "type": "module",
-  "main": "src/index.js",
-  "module": "src/index.js",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "types": "./src/index.d.ts",
   "exports": {
-    ".": "./src/index.js"
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": false,
+  "scripts": {
+    "prepublishOnly": "node -e \"import('./src/index.js').then(m=>{if(typeof m.CoffeeLoader!=='function')process.exit(1)})\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/menyargouhiz/coffee-loader.git"
+  },
+  "homepage": "https://github.com/menyargouhiz/coffee-loader#readme",
+  "bugs": {
+    "url": "https://github.com/menyargouhiz/coffee-loader/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
     "loader",
     "loading",
@@ -25,5 +45,6 @@
     "accessible",
     "vanilla-js"
   ],
+  "author": "hamroun02",
   "license": "MIT"
 }

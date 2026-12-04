@@ -7,13 +7,13 @@ Une modale de chargement accessible : une machine à café remplit un verre pend
 ## Installation
 
 ```bash
-npm install @menyargouhiz/coffee-loader
+npm install hamroun-coffee-loader
 ```
 
 ## Utilisation
 
 ```js
-import { CoffeeLoader } from "@menyargouhiz/coffee-loader";
+import { CoffeeLoader } from "hamroun-coffee-loader";
 
 const loader = new CoffeeLoader({ drink: "cappuccino" });
 
