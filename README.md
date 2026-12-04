@@ -10,19 +10,19 @@ Vanilla JS, **zéro dépendance**, indépendante de tout framework, environ **7 
 ## Installation
 
 ```bash
-npm install @menyargouhiz/coffee-loader
+npm install hamroun-coffee-loader
 ```
 
 Sans outil de build, avec une balise `<script>` (expose `window.CoffeeLoader`) :
 
 ```html
-<script src="https://unpkg.com/@menyargouhiz/coffee-loader"></script>
+<script src="https://unpkg.com/hamroun-coffee-loader"></script>
 ```
 
 ## Utilisation
 
 ```js
-import { CoffeeLoader } from "@menyargouhiz/coffee-loader";
+import { CoffeeLoader } from "hamroun-coffee-loader";
 
 const loader = new CoffeeLoader({ drink: "cappuccino" });
 
@@ -68,7 +68,7 @@ new CoffeeLoader({
 ### React
 
 ```jsx
-import { CoffeeLoaderFallback, useCoffeeLoader } from "@menyargouhiz/coffee-loader/react";
+import { CoffeeLoaderFallback, useCoffeeLoader } from "hamroun-coffee-loader/react";
 
 // Pendant un chargement paresseux (React.lazy)
 <Suspense fallback={<CoffeeLoaderFallback drink="cappuccino" />}>
@@ -88,7 +88,7 @@ Les liaisons React attendent 200 ms avant d'afficher, et la modale reste au moin
 
 ```js
 import { ref } from "vue";
-import { useCoffeeLoader } from "@menyargouhiz/coffee-loader/vue";
+import { useCoffeeLoader } from "hamroun-coffee-loader/vue";
 
 const loading = ref(true);
 const progress = ref(0);

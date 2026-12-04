@@ -1,8 +1,10 @@
 # Changelog
 
-## 1.1.0
+## 1.0.0 — `hamroun-coffee-loader`
 
-- **Fix:** the published 1.0.2 package did not contain `src/index.js`, so importing it failed. A test now checks the npm tarball before every publish.
+First release under the name `hamroun-coffee-loader`; it replaces `@menyargouhiz/coffee-loader` (1.0.2 and earlier, below).
+
+- **Fix:** `@menyargouhiz/coffee-loader` 1.0.2 was published without `src/index.js`, so importing it failed. A test now checks the npm tarball before every publish.
 - Litha Espresso colours (green `#165C2E`, orange `#EC971F`, cream `#FEF6EC`) and the "Litha / ESPRESSO" wordmark by default.
 - From the "Theme Litha Espresso" and "Barre de progression verte" commits: 3D tilt toward the pointer (`tilt`), sheen, glass shading and floor shadow, `brandSub` subtitle, separate progress-bar colour (`colors.progress`, green `#2E7D4F`). `brand: "Litha"` (any case) shows the wordmark.
 - Bean hopper with falling beans, a small display on the machine (progress, then "OK"), milk foam for the cappuccino, steam when ready.
@@ -16,6 +18,6 @@
 - Keyboard: Tab cycles through the modal's buttons; Escape only closes when `dismissible`.
 - 26 automated tests (Node test runner + happy-dom).
 
-## 1.0.2
+## @menyargouhiz/coffee-loader 1.0.2
 
 - First version: modal, three drinks, unknown-duration and real progress modes.

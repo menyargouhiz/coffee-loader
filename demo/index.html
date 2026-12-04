@@ -121,9 +121,9 @@
   <p class="kbd">Les démos ajoutent un bouton « Fermer » (option <code>dismissible</code>) ; Échap ferme aussi. Tab reste dans la modale.</p>
 
   <h2 id="install">Installation</h2>
-<pre><code>npm install @menyargouhiz/coffee-loader</code></pre>
+<pre><code>npm install hamroun-coffee-loader</code></pre>
   <h2>Utilisation</h2>
-<pre><code>import { CoffeeLoader } from "@menyargouhiz/coffee-loader";
+<pre><code>import { CoffeeLoader } from "hamroun-coffee-loader";
 
 const loader = new CoffeeLoader({ drink: "cappuccino" });
 loader.start();            // durée inconnue
@@ -134,11 +134,11 @@ await loader.stop();       // café servi, la modale se ferme
 const data = await CoffeeLoader.wrap(fetch("/api/data"));</code></pre>
   <h2>React, Vue, Angular</h2>
 <pre><code>// React
-import { CoffeeLoaderFallback } from "@menyargouhiz/coffee-loader/react";
+import { CoffeeLoaderFallback } from "hamroun-coffee-loader/react";
 &lt;Suspense fallback={&lt;CoffeeLoaderFallback /&gt;}&gt;&lt;Page /&gt;&lt;/Suspense&gt;
 
 // Vue 3
-import { useCoffeeLoader } from "@menyargouhiz/coffee-loader/vue";
+import { useCoffeeLoader } from "hamroun-coffee-loader/vue";
 useCoffeeLoader(loading, { progress });
 
 // Angular

@@ -1,4 +1,4 @@
-// Vue 3 bindings: `import { useCoffeeLoader } from "@menyargouhiz/coffee-loader/vue"`.
+// Vue 3 bindings: `import { useCoffeeLoader } from "hamroun-coffee-loader/vue"`.
 // `vue` is an optional peer dependency: only this entry imports it.
 import { onBeforeUnmount, unref, watch } from "vue";
 import { CoffeeLoader } from "./index.js";
