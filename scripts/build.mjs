@@ -9,8 +9,8 @@ mkdirSync("dist");
 
 const common = { bundle: true, minify: true, target: "es2020", legalComments: "none" };
 const outputs = [
-  { entryPoints: ["src/index.js"], format: "esm", outfile: "dist/coffee-loader.min.js" },
-  { entryPoints: ["src/global.js"], format: "iife", outfile: "dist/coffee-loader.global.min.js" },
+  { entryPoints: ["src/index.js"], format: "esm", outfile: "dist/litha-loader.min.js" },
+  { entryPoints: ["src/global.js"], format: "iife", outfile: "dist/litha-loader.global.min.js" },
 ];
 
 for (const o of outputs) {

@@ -10,6 +10,7 @@ export const TEXTS = {
   fr: {
     title: "Préparation en cours",
     ready: "Votre café est prêt !",
+    loading: "Chargement…",
     close: "Fermer",
     soundOn: "Couper le son",
     soundOff: "Activer le son",
@@ -28,6 +29,7 @@ export const TEXTS = {
   en: {
     title: "Brewing",
     ready: "Your coffee is ready!",
+    loading: "Loading…",
     close: "Close",
     soundOn: "Mute sound",
     soundOff: "Turn sound on",

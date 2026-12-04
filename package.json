@@ -1,5 +1,5 @@
 {
-  "name": "hamroun-coffee-loader",
+  "name": "litha-loader",
   "version": "1.0.0",
   "description": "Litha Espresso coffee-machine loading modal: a glass fills while your app loads. Accessible, framework-agnostic, zero dependencies.",
   "type": "module",
@@ -22,8 +22,8 @@
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
-  "unpkg": "./dist/coffee-loader.global.min.js",
-  "jsdelivr": "./dist/coffee-loader.global.min.js",
+  "unpkg": "./dist/litha-loader.global.min.js",
+  "jsdelivr": "./dist/litha-loader.global.min.js",
   "files": [
     "src",
     "dist",

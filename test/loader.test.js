@@ -241,3 +241,21 @@ test("tilt follows the pointer, and is off when asked", () => {
   overlay().dispatchEvent(new window.MouseEvent("pointermove", { clientX: 200, clientY: 0 }));
   assert.equal(overlay().style.getPropertyValue("--clm-ry"), "");
 });
+
+test("label and percentage under the bar (from main's loading-label)", () => {
+  const loader = new CoffeeLoader({ autoStop: false }).start();
+  const label = () => overlay().querySelector(".clm-loading-label").textContent;
+  const pct = () => overlay().querySelector(".clm-loading-pct").textContent;
+  assert.equal(label(), "Chargement…");
+  assert.equal(pct(), "", "no percentage while the duration is unknown");
+  assert.equal(overlay().querySelector(".clm-loading").getAttribute("aria-hidden"), "true");
+  loader.setProgress(60.4);
+  assert.equal(pct(), "60 %");
+  loader.destroy();
+  new CoffeeLoader({ lang: "en", showPercent: false, autoStop: false }).setProgress(30);
+  assert.equal(label(), "Loading…");
+  assert.equal(pct(), "");
+  document.body.innerHTML = "";
+  new CoffeeLoader({ loadingLabel: null, showPercent: false }).start();
+  assert.equal(overlay().querySelector(".clm-loading").hidden, true);
+});

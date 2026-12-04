@@ -1,4 +1,4 @@
-// React bindings: `import { useCoffeeLoader, CoffeeLoaderFallback } from "hamroun-coffee-loader/react"`.
+// React bindings: `import { useCoffeeLoader, CoffeeLoaderFallback } from "litha-loader/react"`.
 // `react` is an optional peer dependency: only this entry imports it.
 import { useEffect, useRef } from "react";
 import { CoffeeLoader } from "./index.js";

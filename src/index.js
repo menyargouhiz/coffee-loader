@@ -31,6 +31,8 @@ const DEFAULTS = {
   messages: null, // default: messages for lang + tone + drink
   messageInterval: 3500,
   readyMessage: null, // default: TEXTS[lang].ready
+  loadingLabel: undefined, // text under the bar; default: TEXTS[lang].loading ("Chargement…"); null hides it
+  showPercent: true, // percentage under the bar in real-progress mode
   doneDelay: 1200, // how long "ready" stays before closing (ms)
   showDelay: 0, // wait before showing; a load that ends sooner shows nothing (ms)
   minDuration: 0, // once shown, stay at least this long (ms)
@@ -244,9 +246,11 @@ export class CoffeeLoader {
         ${machineSVG(id, o.brand, drink.fill, o.brandSub)}
         <p class="clm-status" id="clm-status-${id}" role="status" aria-live="polite"></p>
         <div class="clm-bar" role="progressbar" aria-labelledby="clm-title-${id}" aria-valuemin="0" aria-valuemax="100"><div class="clm-bar-fill"></div></div>
+        <div class="clm-loading" aria-hidden="true"><span class="clm-loading-label"></span><span class="clm-loading-pct"></span></div>
         <div class="clm-actions"></div>
       </div>`;
     el.querySelector(".clm-title").textContent = o.title ?? t.title;
+    el.querySelector(".clm-loading-label").textContent = o.loadingLabel === undefined ? t.loading : (o.loadingLabel ?? "");
     if (!o.beans) el.querySelector(".clm-falling").remove();
 
     const actions = el.querySelector(".clm-actions");
@@ -350,6 +354,11 @@ export class CoffeeLoader {
     const bar = el.querySelector(".clm-bar");
     const display = el.querySelector(".clm-display");
     el.classList.toggle("clm-indeterminate", p == null);
+    // visual label + percentage under the bar (screen readers get the bar's aria-valuetext instead)
+    const pct = el.querySelector(".clm-loading-pct");
+    pct.textContent = p != null && this.options.showPercent ? t.progress(Math.round(p)) : "";
+    const line = el.querySelector(".clm-loading");
+    line.hidden = !line.querySelector(".clm-loading-label").textContent && !pct.textContent;
     if (p == null) {
       bar.removeAttribute("aria-valuenow");
       bar.removeAttribute("aria-valuetext");

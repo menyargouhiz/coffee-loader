@@ -1,4 +1,4 @@
-# ☕ Coffee Loader — Litha Espresso
+# ☕ Litha Loader — Litha Espresso
 
 Une modale de chargement accessible : une machine à café **Litha Espresso** remplit un verre pendant que votre application charge.
 Vanilla JS, **zéro dépendance**, indépendante de tout framework, environ **7 ko** gzip.
@@ -10,19 +10,19 @@ Vanilla JS, **zéro dépendance**, indépendante de tout framework, environ **7 
 ## Installation
 
 ```bash
-npm install hamroun-coffee-loader
+npm install litha-loader
 ```
 
 Sans outil de build, avec une balise `<script>` (expose `window.CoffeeLoader`) :
 
 ```html
-<script src="https://unpkg.com/hamroun-coffee-loader"></script>
+<script src="https://unpkg.com/litha-loader"></script>
 ```
 
 ## Utilisation
 
 ```js
-import { CoffeeLoader } from "hamroun-coffee-loader";
+import { CoffeeLoader } from "litha-loader";
 
 const loader = new CoffeeLoader({ drink: "cappuccino" });
 
@@ -68,7 +68,7 @@ new CoffeeLoader({
 ### React
 
 ```jsx
-import { CoffeeLoaderFallback, useCoffeeLoader } from "hamroun-coffee-loader/react";
+import { CoffeeLoaderFallback, useCoffeeLoader } from "litha-loader/react";
 
 // Pendant un chargement paresseux (React.lazy)
 <Suspense fallback={<CoffeeLoaderFallback drink="cappuccino" />}>
@@ -88,7 +88,7 @@ Les liaisons React attendent 200 ms avant d'afficher, et la modale reste au moin
 
 ```js
 import { ref } from "vue";
-import { useCoffeeLoader } from "hamroun-coffee-loader/vue";
+import { useCoffeeLoader } from "litha-loader/vue";
 
 const loading = ref(true);
 const progress = ref(0);
@@ -131,6 +131,8 @@ ngOnDestroy() { this.loader.destroy(); }
 | `messages` | selon `lang` et `tone` | Vos propres messages, affichés en rotation |
 | `messageInterval` | `3500` | Durée entre deux messages (ms) |
 | `readyMessage` | `"Votre café est prêt !"` | Message final |
+| `loadingLabel` | `"Chargement…"` / `"Loading…"` | Texte sous la barre de progression (`null` pour le masquer) |
+| `showPercent` | `true` | Affiche le pourcentage (ex. `60 %`) en mode progression |
 | `doneDelay` | `1200` | Durée d'affichage du café prêt avant fermeture (ms) |
 | `showDelay` | `0` | Délai avant d'afficher (ms) |
 | `minDuration` | `0` | Durée minimale d'affichage (ms) |
@@ -176,7 +178,7 @@ new CoffeeLoader({
 ## Poids et performances
 
 - Zéro dépendance ; styles injectés une seule fois par page, préfixés `clm-`.
-- `dist/coffee-loader.min.js` : environ 19,6 ko, **6,9 ko gzip** (SVG et CSS compris).
+- `dist/litha-loader.min.js` : environ 19,6 ko, **6,9 ko gzip** (SVG et CSS compris).
 - Animations en CSS (transform / opacity), rien ne tourne quand la modale est fermée ; le contexte audio n'est créé que si le son est activé.
 
 ## Développement

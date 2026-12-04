@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coffee Loader — Litha Espresso · démo</title>
+<title>Litha Loader — Litha Espresso · démo</title>
 <meta name="description" content="Une machine à café Litha Espresso remplit un verre pendant que votre application charge. Composant JavaScript accessible, sans dépendance.">
 <style>
   :root{--green:#165C2E;--orange:#EC971F;--ink:#000A0A;--cream:#FEF6EC;--muted:#4b5450;--line:#e7dccb;--card:#fffdf9}
@@ -121,9 +121,9 @@
   <p class="kbd">Les démos ajoutent un bouton « Fermer » (option <code>dismissible</code>) ; Échap ferme aussi. Tab reste dans la modale.</p>
 
   <h2 id="install">Installation</h2>
-<pre><code>npm install hamroun-coffee-loader</code></pre>
+<pre><code>npm install litha-loader</code></pre>
   <h2>Utilisation</h2>
-<pre><code>import { CoffeeLoader } from "hamroun-coffee-loader";
+<pre><code>import { CoffeeLoader } from "litha-loader";
 
 const loader = new CoffeeLoader({ drink: "cappuccino" });
 loader.start();            // durée inconnue
@@ -134,11 +134,11 @@ await loader.stop();       // café servi, la modale se ferme
 const data = await CoffeeLoader.wrap(fetch("/api/data"));</code></pre>
   <h2>React, Vue, Angular</h2>
 <pre><code>// React
-import { CoffeeLoaderFallback } from "hamroun-coffee-loader/react";
+import { CoffeeLoaderFallback } from "litha-loader/react";
 &lt;Suspense fallback={&lt;CoffeeLoaderFallback /&gt;}&gt;&lt;Page /&gt;&lt;/Suspense&gt;
 
 // Vue 3
-import { useCoffeeLoader } from "hamroun-coffee-loader/vue";
+import { useCoffeeLoader } from "litha-loader/vue";
 useCoffeeLoader(loading, { progress });
 
 // Angular
@@ -148,7 +148,7 @@ ngOnDestroy() { this.loader.destroy(); }</code></pre>
 </main>
 
 <footer>
-  <div class="wrap">Coffee Loader · MIT · Défi « Litha Coffee Loading » de la Nuit de l'Info 2026. Couleurs : Litha Espresso.</div>
+  <div class="wrap">Litha Loader · MIT · Défi « Litha Coffee Loading » de la Nuit de l'Info 2026. Couleurs : Litha Espresso.</div>
 </footer>
 
 <script type="module">

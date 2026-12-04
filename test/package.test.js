@@ -14,7 +14,7 @@ test("every file named in package.json exists", () => {
 test("the npm tarball contains the code, the types and the builds", () => {
   const out = execSync("npm pack --dry-run --json", { cwd: new URL("..", import.meta.url), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   const files = JSON.parse(out)[0].files.map((f) => f.path);
-  for (const f of ["src/index.js", "src/react.js", "src/vue.js", "types/index.d.ts", "dist/coffee-loader.min.js", "dist/coffee-loader.global.min.js", "README.md", "LICENSE"])
+  for (const f of ["src/index.js", "src/react.js", "src/vue.js", "types/index.d.ts", "dist/litha-loader.min.js", "dist/litha-loader.global.min.js", "README.md", "LICENSE"])
     assert.ok(files.includes(f), `${f} not in the package`);
   assert.ok(!files.some((f) => f.startsWith("test/") || f.startsWith("node_modules/")), "no tests or node_modules in the package");
 });

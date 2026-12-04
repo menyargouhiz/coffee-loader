@@ -41,6 +41,8 @@ export const CSS = `
 .clm-bar{height:8px;border-radius:99px;overflow:hidden;background:rgba(127,127,127,.22);background:color-mix(in srgb,var(--clm-machine) 16%,transparent)}
 .clm-bar-fill{height:100%;width:0;border-radius:99px;background:var(--clm-progress,var(--clm-machine));transition:width .4s ease}
 .clm-indeterminate .clm-bar-fill{width:40%;animation:clm-slide 1.4s ease-in-out infinite}
+.clm-loading{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:.8rem;font-weight:600;color:var(--clm-text);opacity:.8;font-variant-numeric:tabular-nums}
+.clm-loading[hidden]{display:none}
 .clm-actions{display:flex;justify-content:center;gap:8px;margin-top:14px}
 .clm-actions:empty{display:none}
 .clm-btn{min-height:40px;padding:8px 16px;border:2px solid var(--clm-machine);border-radius:12px;background:transparent;color:var(--clm-text);font:600 .95rem/1 system-ui,sans-serif;cursor:pointer}

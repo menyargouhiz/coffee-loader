@@ -30,6 +30,10 @@ export interface CoffeeLoaderOptions {
   messages?: string[];
   messageInterval?: number;
   readyMessage?: string;
+  /** Text under the progress bar (default "Chargement…" / "Loading…"); null hides it */
+  loadingLabel?: string | null;
+  /** Show the percentage under the bar in real-progress mode (default true) */
+  showPercent?: boolean;
   doneDelay?: number;
   /** Wait before showing; a load that finishes sooner shows nothing (ms, default 0) */
   showDelay?: number;
