@@ -15,6 +15,7 @@ export const LITHA_COLORS = Object.freeze({
   machine: "#165C2E",
   accent: "#EC971F",
   ink: "#000A0A",
+  progress: "#2E7D4F",
   background: "#FEF6EC",
   glass: "#FFFFFF",
   text: "#000A0A",
@@ -26,6 +27,7 @@ const DEFAULTS = {
   tone: "funny", // "funny" | "classic"
   title: null, // default: TEXTS[lang].title
   brand: "litha", // "litha" (wordmark), any short text, or false
+  brandSub: null, // subtitle under the brand (Litha default: "ESPRESSO")
   messages: null, // default: messages for lang + tone + drink
   messageInterval: 3500,
   readyMessage: null, // default: TEXTS[lang].ready
@@ -35,6 +37,7 @@ const DEFAULTS = {
   autoStop: true, // close by itself at 100 %
   dismissible: false, // "Close" button + Escape
   beans: true, // beans falling from the hopper while brewing
+  tilt: true, // the machine leans toward the pointer in 3D (never with prefers-reduced-motion)
   sound: false, // pouring sound + "ding" (Web Audio), off by default
   soundToggle: false, // show a button to turn the sound on / off
   colors: {},
@@ -224,6 +227,7 @@ export class CoffeeLoader {
       "--clm-z": o.zIndex,
       "--clm-machine": o.colors.machine,
       "--clm-accent": o.colors.accent,
+      "--clm-progress": o.colors.progress,
       "--clm-ink": o.colors.ink,
       "--clm-glass": o.colors.glass,
       "--clm-bg": o.colors.background,
@@ -237,7 +241,7 @@ export class CoffeeLoader {
     el.innerHTML = `
       <div class="clm-dialog" role="dialog" aria-modal="true" aria-labelledby="clm-title-${id}" aria-describedby="clm-status-${id}" tabindex="-1">
         <h2 class="clm-title" id="clm-title-${id}"></h2>
-        ${machineSVG(id, o.brand, drink.fill)}
+        ${machineSVG(id, o.brand, drink.fill, o.brandSub)}
         <p class="clm-status" id="clm-status-${id}" role="status" aria-live="polite"></p>
         <div class="clm-bar" role="progressbar" aria-labelledby="clm-title-${id}" aria-valuemin="0" aria-valuemax="100"><div class="clm-bar-fill"></div></div>
         <div class="clm-actions"></div>
@@ -268,6 +272,20 @@ export class CoffeeLoader {
       }
     };
     document.addEventListener("keydown", this._onKey, true);
+
+    // 3D tilt toward the pointer (mouse or finger); listeners go away with the element
+    const reduced = typeof globalThis.matchMedia === "function" && globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (o.tilt && !reduced) {
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--clm-ry", `${(((e.clientX - r.left) / r.width - 0.5) * 22).toFixed(1)}deg`);
+        el.style.setProperty("--clm-rx", `${((0.5 - (e.clientY - r.top) / r.height) * 16).toFixed(1)}deg`);
+      });
+      el.addEventListener("pointerleave", () => {
+        el.style.setProperty("--clm-ry", "0deg");
+        el.style.setProperty("--clm-rx", "0deg");
+      });
+    }
 
     this._prevFocus = document.activeElement;
     (o.container || document.body).appendChild(el);

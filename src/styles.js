@@ -6,7 +6,8 @@ export const CSS = `
 .clm-open .clm-dialog{transform:none}
 .clm-dialog:focus-visible{outline:3px solid var(--clm-machine);outline-offset:3px}
 .clm-title{margin:0 0 6px;font:700 1.25rem/1.25 Georgia,"Times New Roman",serif;color:var(--clm-text)}
-.clm-svg{display:block;width:min(210px,64%);height:auto;margin:0 auto}
+.clm-svg{display:block;width:min(210px,64%);height:auto;margin:0 auto;overflow:visible;transform:perspective(600px) rotateX(var(--clm-rx,0deg)) rotateY(var(--clm-ry,0deg));transition:transform .15s ease-out}
+.clm-floor{fill:#000;opacity:.18}
 .clm-machine{fill:var(--clm-machine)}
 .clm-accent{fill:var(--clm-accent)}
 .clm-ink{fill:var(--clm-ink)}
@@ -38,7 +39,7 @@ export const CSS = `
 .clm-done .clm-stream{display:none}
 .clm-status{min-height:2.9em;margin:10px 0 10px;font-size:.95rem;color:var(--clm-text)}
 .clm-bar{height:8px;border-radius:99px;overflow:hidden;background:rgba(127,127,127,.22);background:color-mix(in srgb,var(--clm-machine) 16%,transparent)}
-.clm-bar-fill{height:100%;width:0;border-radius:99px;background:var(--clm-machine);transition:width .4s ease}
+.clm-bar-fill{height:100%;width:0;border-radius:99px;background:var(--clm-progress,var(--clm-machine));transition:width .4s ease}
 .clm-indeterminate .clm-bar-fill{width:40%;animation:clm-slide 1.4s ease-in-out infinite}
 .clm-actions{display:flex;justify-content:center;gap:8px;margin-top:14px}
 .clm-actions:empty{display:none}
@@ -54,6 +55,7 @@ export const CSS = `
 @media (prefers-reduced-motion:reduce){
 .clm-overlay,.clm-dialog,.clm-coffee,.clm-foam,.clm-bar-fill{transition:none}
 .clm-dialog{transform:none}
+.clm-svg{transform:none;transition:none}
 .clm-stream,.clm-steam,.clm-done .clm-steam,.clm-brewing .clm-falling .clm-bean{animation:none}
 .clm-indeterminate .clm-coffee{animation:none;transform:scaleY(calc(.5 * var(--clm-fill,1)))}
 .clm-indeterminate .clm-bar-fill{animation:none;width:50%}

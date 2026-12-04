@@ -9,6 +9,8 @@ export interface CoffeeLoaderColors {
   accent?: string;
   /** Outlines and small parts (default #000A0A) */
   ink?: string;
+  /** Progress bar (default #2E7D4F) */
+  progress?: string;
   /** Dialog background (default Litha cream #FEF6EC) */
   background?: string;
   glass?: string;
@@ -23,6 +25,8 @@ export interface CoffeeLoaderOptions {
   title?: string;
   /** "litha" (wordmark, default), a short custom text, or false */
   brand?: "litha" | string | false;
+  /** Subtitle under the brand (Litha default: "ESPRESSO") */
+  brandSub?: string | null;
   messages?: string[];
   messageInterval?: number;
   readyMessage?: string;
@@ -35,6 +39,8 @@ export interface CoffeeLoaderOptions {
   dismissible?: boolean;
   closeLabel?: string;
   beans?: boolean;
+  /** The machine leans toward the pointer in 3D (default true, never with prefers-reduced-motion) */
+  tilt?: boolean;
   /** Pouring sound + "ding", off by default */
   sound?: boolean;
   /** Show a button to turn the sound on / off */

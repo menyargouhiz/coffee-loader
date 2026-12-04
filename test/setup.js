@@ -2,7 +2,7 @@
 import { Window } from "happy-dom";
 
 const window = new Window({ url: "http://localhost/" });
-for (const key of ["window", "document", "HTMLElement", "Node", "KeyboardEvent", "requestAnimationFrame", "getComputedStyle"]) {
+for (const key of ["window", "document", "HTMLElement", "Node", "KeyboardEvent", "requestAnimationFrame", "getComputedStyle", "matchMedia"]) {
   globalThis[key] = key === "window" ? window : window[key];
 }
 

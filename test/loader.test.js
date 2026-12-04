@@ -209,3 +209,35 @@ test("all() fills the glass as tasks settle", async () => {
   assert.deepEqual(seen, ["0", "33", "67"]); // read before each task's own update
   assert.equal(overlay(), null);
 });
+
+test("brand: 'Litha' in any case shows the wordmark; brandSub sets its subtitle", () => {
+  new CoffeeLoader({ brand: "Litha", brandSub: "Chartres" }).start();
+  assert.equal(overlay().querySelector(".clm-script").textContent, "Litha");
+  assert.equal(overlay().querySelector(".clm-small").textContent, "CHARTRES");
+  document.body.innerHTML = "";
+  new CoffeeLoader({ brand: "Musée", brandSub: "2046" }).start();
+  assert.equal(overlay().querySelector(".clm-brand-text").textContent, "MUSÉE");
+  assert.equal(overlay().querySelector(".clm-small").textContent, "2046");
+});
+
+test("progress bar has its own colour", () => {
+  new CoffeeLoader({ colors: { progress: "#00ff00" } }).start();
+  assert.equal(overlay().style.getPropertyValue("--clm-progress"), "#00ff00");
+  assert.match(document.getElementById("clm-styles").textContent, /var\(--clm-progress,var\(--clm-machine\)\)/);
+});
+
+test("tilt follows the pointer, and is off when asked", () => {
+  const box = () => ({ left: 0, top: 0, width: 200, height: 100 });
+  new CoffeeLoader().start();
+  overlay().getBoundingClientRect = box;
+  overlay().dispatchEvent(new window.MouseEvent("pointermove", { clientX: 200, clientY: 0 }));
+  assert.equal(overlay().style.getPropertyValue("--clm-ry"), "11.0deg");
+  assert.equal(overlay().style.getPropertyValue("--clm-rx"), "8.0deg");
+  overlay().dispatchEvent(new window.MouseEvent("pointerleave"));
+  assert.equal(overlay().style.getPropertyValue("--clm-ry"), "0deg");
+  document.body.innerHTML = "";
+  new CoffeeLoader({ tilt: false }).start();
+  overlay().getBoundingClientRect = box;
+  overlay().dispatchEvent(new window.MouseEvent("pointermove", { clientX: 200, clientY: 0 }));
+  assert.equal(overlay().style.getPropertyValue("--clm-ry"), "");
+});

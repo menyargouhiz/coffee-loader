@@ -1,7 +1,7 @@
 # ☕ Coffee Loader — Litha Espresso
 
 Une modale de chargement accessible : une machine à café **Litha Espresso** remplit un verre pendant que votre application charge.
-Vanilla JS, **zéro dépendance**, indépendante de tout framework, environ **6 ko** gzip.
+Vanilla JS, **zéro dépendance**, indépendante de tout framework, environ **7 ko** gzip.
 
 **Démo en ligne :** https://menyargouhiz.github.io/coffee-loader/demo/
 
@@ -127,6 +127,7 @@ ngOnDestroy() { this.loader.destroy(); }
 | `tone` | `"funny"` | Messages humoristiques, ou `"classic"` |
 | `title` | `"Préparation en cours"` | Titre de la modale (lu par les lecteurs d'écran) |
 | `brand` | `"litha"` | Logo Litha Espresso, un texte court (ex. `"MUSÉE"`) ou `false` |
+| `brandSub` | `"ESPRESSO"` | Sous-titre sous le nom de marque |
 | `messages` | selon `lang` et `tone` | Vos propres messages, affichés en rotation |
 | `messageInterval` | `3500` | Durée entre deux messages (ms) |
 | `readyMessage` | `"Votre café est prêt !"` | Message final |
@@ -136,6 +137,7 @@ ngOnDestroy() { this.loader.destroy(); }
 | `autoStop` | `true` | Ferme à 100 % |
 | `dismissible` | `false` | Bouton « Fermer » et touche Échap |
 | `beans` | `true` | Grains qui tombent de la trémie pendant l'extraction |
+| `tilt` | `true` | La machine s'incline en 3D vers le pointeur (souris ou doigt) ; jamais avec `prefers-reduced-motion` |
 | `sound` | `false` | Son d'écoulement et « ding » final (Web Audio, aucun fichier) |
 | `soundToggle` | `false` | Bouton pour activer / couper le son |
 | `colors` | couleurs Litha | Voir ci-dessous |
@@ -145,11 +147,19 @@ ngOnDestroy() { this.loader.destroy(); }
 
 ### Couleurs
 
-Par défaut, les couleurs de Litha Espresso : vert `#165C2E`, orange `#EC971F`, crème `#FEF6EC`, encre `#000A0A`.
+Par défaut, les couleurs de Litha Espresso : vert `#165C2E`, orange `#EC971F`, crème `#FEF6EC`, encre `#000A0A`, et un vert plus clair `#2E7D4F` pour la barre de progression.
 
 ```js
 new CoffeeLoader({
-  colors: { machine: "#2b1a12", accent: "#d9822b", background: "#fffaf3", text: "#2b1a12", ink: "#1a0f0a", glass: "#ffffff" },
+  colors: {
+    machine: "#2b1a12",
+    accent: "#d9822b",
+    progress: "#2e7d4f", // barre de progression
+    background: "#fffaf3",
+    text: "#2b1a12",
+    ink: "#1a0f0a",
+    glass: "#ffffff",
+  },
 });
 ```
 
@@ -159,21 +169,21 @@ new CoffeeLoader({
 - Tab reste dans la modale ; Échap ferme seulement si `dismissible`.
 - Barre `role="progressbar"` avec `aria-valuenow` / `aria-valuetext` (absents en durée inconnue, comme le prévoit ARIA).
 - Messages annoncés par `aria-live="polite"`.
-- `prefers-reduced-motion` respecté : plus d'animation continue, le verre et la barre s'affichent en statique.
+- `prefers-reduced-motion` respecté : plus d'animation continue ni d'inclinaison 3D, le verre et la barre s'affichent en statique.
 - Contrastes AA, boutons de 40 px de haut, responsive dès 320 px.
 - Le son est désactivé par défaut et ne démarre jamais sans demande.
 
 ## Poids et performances
 
 - Zéro dépendance ; styles injectés une seule fois par page, préfixés `clm-`.
-- `dist/coffee-loader.min.js` : environ 17,5 ko, **6,3 ko gzip** (SVG et CSS compris).
+- `dist/coffee-loader.min.js` : environ 19,6 ko, **6,9 ko gzip** (SVG et CSS compris).
 - Animations en CSS (transform / opacity), rien ne tourne quand la modale est fermée ; le contexte audio n'est créé que si le son est activé.
 
 ## Développement
 
 ```bash
 npm install
-npm test        # 23 tests (Node test runner + happy-dom), dont la vérification du contenu du paquet npm
+npm test        # 26 tests (Node test runner + happy-dom), dont la vérification du contenu du paquet npm
 npm run build   # dist/ (ESM minifié + version <script>)
 ```
 
