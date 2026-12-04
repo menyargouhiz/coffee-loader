@@ -198,7 +198,7 @@ npm version minor     # ou patch
 npm publish           # build + tests automatiques avant l'envoi (prepublishOnly)
 ```
 
-La démo en ligne est servie par GitHub Pages (Settings → Pages → branche `main`, dossier racine).
+La démo en ligne est servie par GitHub Pages depuis la branche `main`, dossier racine : `index.html` redirige vers `demo/`, et `.nojekyll` sert les fichiers tels quels.
 
 ## Licence
 
