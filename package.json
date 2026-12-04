@@ -1,6 +1,6 @@
 {
   "name": "@menyargouhiz/coffee-loader",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Accessible, framework-agnostic coffee machine loading modal. Zero dependencies.",
   "type": "module",
   "main": "src/index.js",
