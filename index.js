@@ -12,7 +12,7 @@ const DRINKS = {
 const DEFAULTS = {
   drink: "espresso",
   title: "Préparation en cours",
-  brand: "Espresso",
+  brand: null, // par défaut : le nom de la boisson
   readyMessage: "Votre café est prêt !",
   messages: [
     "Mouture des grains…",
@@ -41,7 +41,7 @@ const CSS = `
 .clm-overlay.clm-open{opacity:1}
 .clm-dialog{position:relative;box-sizing:border-box;width:min(340px,100%);padding:24px 24px 20px;border-radius:20px;background:var(--clm-bg);color:var(--clm-text);text-align:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35);outline:none}
 .clm-dialog:focus-visible{outline:3px solid var(--clm-accent);outline-offset:3px}
-.clm-title{margin:0 0 8px;font-size:1.1rem;font-weight:700}
+.clm-title{margin:0 0 8px;font:700 1.1rem/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--clm-text)}
 .clm-svg{display:block;width:min(200px,60%);height:auto;margin:0 auto}
 .clm-machine{fill:var(--clm-machine)}
 .clm-accent{fill:var(--clm-accent)}
@@ -56,7 +56,7 @@ const CSS = `
 .clm-steam{fill:none;stroke:var(--clm-machine);stroke-width:3;stroke-linecap:round;opacity:0}
 .clm-done .clm-steam{animation:clm-rise 1.6s ease-in-out infinite}
 .clm-done .clm-stream{display:none}
-.clm-status{min-height:3em;margin:10px 0 8px;font-size:.95rem;line-height:1.4}
+.clm-status{min-height:3em;margin:10px 0 8px;font-size:.95rem;line-height:1.4;color:var(--clm-text)}
 .clm-bar{height:8px;border-radius:99px;overflow:hidden;background:rgba(127,127,127,.25)}
 .clm-bar-fill{height:100%;width:0;border-radius:99px;background:var(--clm-accent);transition:width .4s ease}
 .clm-indeterminate .clm-bar-fill{width:40%;animation:clm-slide 1.4s ease-in-out infinite}
@@ -157,7 +157,7 @@ export class CoffeeLoader {
       </div>`;
 
     overlay.querySelector(".clm-title").textContent = o.title;
-    overlay.querySelector(".clm-brand").textContent = `${o.brand}`.toUpperCase();
+    overlay.querySelector(".clm-brand").textContent = String(o.brand ?? drink.label).toUpperCase();
     overlay.querySelector(".clm-bar").removeAttribute("aria-valuenow");
 
     if (o.dismissible) {

@@ -54,7 +54,7 @@ await loader.stop(); // retourne une Promise, résolue une fois la modale fermé
 |---|---|---|
 | `drink` | `"espresso"` | `"espresso"`, `"long"` ou `"cappuccino"` |
 | `title` | `"Préparation en cours"` | Titre de la modale (lu par les lecteurs d'écran) |
-| `brand` | `"Espresso"` | Texte inscrit sur la machine |
+| `brand` | nom de la boisson | Texte inscrit sur la machine (ex. `"LITHA"`) |
 | `messages` | 4 messages | Messages affichés en rotation |
 | `messageInterval` | `4000` | Durée entre deux messages (ms) |
 | `readyMessage` | `"Votre café est prêt !"` | Message final |
