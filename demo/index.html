@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coffee Loader – démo</title>
 <style>
-  :root{--bg:#fffaf3;--text:#2b1a12;--muted:#6b5a4e;--accent:#b8651b;--line:#e6d8c6;--code:#f3e8d8}
-  @media (prefers-color-scheme:dark){:root{--bg:#1c120d;--text:#f6ebdc;--muted:#c2ad99;--accent:#e8974a;--line:#3d2b20;--code:#2a1b13}}
+  :root{--bg:#f7f2e8;--text:#16372a;--muted:#46604f;--accent:#1d4a33;--on-accent:#ffffff;--line:#d9d2c0;--code:#ece5d3}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f2a1e;--text:#f1ece0;--muted:#b7c7bc;--accent:#d9ac4a;--on-accent:#10261b;--line:#2c4a3a;--code:#173628}}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
   main{max-width:640px;margin:0 auto;padding:40px 20px 64px}
@@ -17,7 +17,7 @@
   legend{padding:0 6px;font-weight:600}
   label{margin-right:16px;display:inline-block}
   .row{display:flex;flex-wrap:wrap;gap:10px}
-  button{padding:10px 16px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  button{padding:10px 16px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer}
   button.alt{background:transparent;color:var(--text)}
   button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   input[type=range]{width:100%}

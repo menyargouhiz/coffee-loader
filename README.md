@@ -54,7 +54,8 @@ await loader.stop(); // retourne une Promise, résolue une fois la modale fermé
 |---|---|---|
 | `drink` | `"espresso"` | `"espresso"`, `"long"` ou `"cappuccino"` |
 | `title` | `"Préparation en cours"` | Titre de la modale (lu par les lecteurs d'écran) |
-| `brand` | nom de la boisson | Texte inscrit sur la machine (ex. `"LITHA"`) |
+| `brand` | `"Litha"` | Nom de marque en grand sur la machine |
+| `brandSub` | nom de la boisson | Sous-titre sous le nom de marque |
 | `messages` | 4 messages | Messages affichés en rotation |
 | `messageInterval` | `4000` | Durée entre deux messages (ms) |
 | `readyMessage` | `"Votre café est prêt !"` | Message final |
@@ -70,7 +71,8 @@ await loader.stop(); // retourne une Promise, résolue une fois la modale fermé
 new CoffeeLoader({
   colors: {
     machine: "#2b1a12",
-    accent: "#d9822b",
+    accent: "#a8741f",
+    progress: "#2e7d4f", // barre de progression
     glass: "#fdf6ec",
     background: "#fffaf3",
     text: "#2b1a12",

@@ -3,6 +3,7 @@ export type CoffeeDrink = "espresso" | "long" | "cappuccino";
 export interface CoffeeLoaderColors {
   machine?: string;
   accent?: string;
+  progress?: string;
   glass?: string;
   background?: string;
   text?: string;
@@ -12,6 +13,8 @@ export interface CoffeeLoaderOptions {
   drink?: CoffeeDrink;
   title?: string;
   brand?: string | null;
+  brandSub?: string | null;
+  tilt?: boolean;
   readyMessage?: string;
   messages?: string[];
   messageInterval?: number;
