@@ -1,107 +1,55 @@
 /**
- * CoffeeLoader : une modale de chargement « machine à café ».
- * Vanilla JS, zéro dépendance, indépendant de tout framework.
+ * CoffeeLoader — a Litha Espresso machine fills a glass while your app loads.
+ * Accessible modal, vanilla JS, zero dependencies, framework-agnostic.
+ *
+ * Life cycle: idle → (pending, while `showDelay` runs) → open → closing → idle.
+ * Once stop() or destroy() is called, late setProgress() calls are ignored until start() is called again.
  */
+import { machineSVG } from "./machine.js";
+import { DRINKS, TEXTS, messagesFor } from "./messages.js";
+import { createSound } from "./sound.js";
+import { CSS } from "./styles.js";
 
-const DRINKS = {
-  espresso: { label: "Espresso", coffee: "#4a2a17", foam: null },
-  long: { label: "Café long", coffee: "#6b4023", foam: null },
-  cappuccino: { label: "Cappuccino", coffee: "#7a4a2a", foam: "#f3e3cc" },
-};
+/** Litha Espresso colours (litha-espresso.fr). */
+export const LITHA_COLORS = Object.freeze({
+  machine: "#165C2E",
+  accent: "#EC971F",
+  ink: "#000A0A",
+  background: "#FEF6EC",
+  glass: "#FFFFFF",
+  text: "#000A0A",
+});
 
 const DEFAULTS = {
-  drink: "espresso",
-  title: "Préparation en cours",
-  brand: null, // par défaut : le nom de la boisson
-  readyMessage: "Votre café est prêt !",
-  messages: [
-    "Mouture des grains…",
-    "Chauffe de l’eau à 92 °C…",
-    "Extraction en cours…",
-    "Le café arrive, patience…",
-  ],
-  messageInterval: 4000,
-  doneDelay: 1200,
-  autoStop: true, // se ferme tout seul à 100 %
-  dismissible: false, // ajoute un bouton « Fermer » et la touche Échap
-  closeLabel: "Fermer",
+  drink: "espresso", // "espresso" | "long" | "cappuccino"
+  lang: "fr", // "fr" | "en"
+  tone: "funny", // "funny" | "classic"
+  title: null, // default: TEXTS[lang].title
+  brand: "litha", // "litha" (wordmark), any short text, or false
+  messages: null, // default: messages for lang + tone + drink
+  messageInterval: 3500,
+  readyMessage: null, // default: TEXTS[lang].ready
+  doneDelay: 1200, // how long "ready" stays before closing (ms)
+  showDelay: 0, // wait before showing; a load that ends sooner shows nothing (ms)
+  minDuration: 0, // once shown, stay at least this long (ms)
+  autoStop: true, // close by itself at 100 %
+  dismissible: false, // "Close" button + Escape
+  beans: true, // beans falling from the hopper while brewing
+  sound: false, // pouring sound + "ding" (Web Audio), off by default
+  soundToggle: false, // show a button to turn the sound on / off
+  colors: {},
   zIndex: 9999,
-  onDone: null,
-  colors: {
-    machine: "#2b1a12",
-    accent: "#d9822b",
-    glass: "#fdf6ec",
-    background: "#fffaf3",
-    text: "#2b1a12",
-  },
+  container: null, // element to append to (default: document.body)
+  onDone: null, // called after the modal has closed
 };
 
-const CSS = `
-.clm-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,8,.62);z-index:var(--clm-z,9999);opacity:0;transition:opacity .25s ease}
-.clm-overlay.clm-open{opacity:1}
-.clm-dialog{position:relative;box-sizing:border-box;width:min(340px,100%);padding:24px 24px 20px;border-radius:20px;background:var(--clm-bg);color:var(--clm-text);text-align:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35);outline:none}
-.clm-dialog:focus-visible{outline:3px solid var(--clm-accent);outline-offset:3px}
-.clm-title{margin:0 0 8px;font:700 1.1rem/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--clm-text)}
-.clm-svg{display:block;width:min(200px,60%);height:auto;margin:0 auto}
-.clm-machine{fill:var(--clm-machine)}
-.clm-accent{fill:var(--clm-accent)}
-.clm-glass-fill{fill:var(--clm-glass)}
-.clm-glass-line{fill:none;stroke:var(--clm-machine);stroke-width:3;stroke-linejoin:round}
-.clm-brand{fill:var(--clm-glass);font:700 11px system-ui,sans-serif;letter-spacing:.06em}
-.clm-stream{stroke:var(--clm-coffee);stroke-width:4;stroke-linecap:round;stroke-dasharray:7 5;animation:clm-flow .5s linear infinite}
-.clm-coffee,.clm-foam{transform-box:fill-box;transform-origin:50% 100%}
-.clm-coffee{fill:var(--clm-coffee);transform:scaleY(var(--clm-level,0));transition:transform .4s ease}
-.clm-foam{fill:var(--clm-foam,transparent);transform:scaleY(var(--clm-foam-level,0));transition:transform .4s ease}
-.clm-indeterminate .clm-coffee{animation:clm-fill 3.2s ease-in-out infinite;transition:none}
-.clm-steam{fill:none;stroke:var(--clm-machine);stroke-width:3;stroke-linecap:round;opacity:0}
-.clm-done .clm-steam{animation:clm-rise 1.6s ease-in-out infinite}
-.clm-done .clm-stream{display:none}
-.clm-status{min-height:3em;margin:10px 0 8px;font-size:.95rem;line-height:1.4;color:var(--clm-text)}
-.clm-bar{height:8px;border-radius:99px;overflow:hidden;background:rgba(127,127,127,.25)}
-.clm-bar-fill{height:100%;width:0;border-radius:99px;background:var(--clm-accent);transition:width .4s ease}
-.clm-indeterminate .clm-bar-fill{width:40%;animation:clm-slide 1.4s ease-in-out infinite}
-.clm-close{margin-top:14px;padding:8px 16px;border:2px solid var(--clm-machine);border-radius:10px;background:transparent;color:var(--clm-text);font:inherit;cursor:pointer}
-.clm-close:focus-visible{outline:3px solid var(--clm-accent);outline-offset:2px}
-.clm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@keyframes clm-fill{0%{transform:scaleY(0)}85%{transform:scaleY(1)}100%{transform:scaleY(1)}}
-@keyframes clm-flow{to{stroke-dashoffset:-12}}
-@keyframes clm-slide{0%{margin-left:-40%}100%{margin-left:100%}}
-@keyframes clm-rise{0%{opacity:0;transform:translateY(6px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-8px)}}
-@media (prefers-reduced-motion:reduce){
-.clm-overlay,.clm-coffee,.clm-foam,.clm-bar-fill{transition:none}
-.clm-stream,.clm-steam,.clm-done .clm-steam{animation:none}
-.clm-indeterminate .clm-coffee{animation:none;transform:scaleY(.5)}
-.clm-indeterminate .clm-bar-fill{animation:none;width:50%}
-.clm-done .clm-steam{opacity:.7}
-}
-`;
-
-const SVG = `
-<svg class="clm-svg" viewBox="0 0 200 220" aria-hidden="true" focusable="false">
-  <defs><clipPath id="clm-clip-ID"><path d="M70 142H130L121 185H79Z"/></clipPath></defs>
-  <rect class="clm-machine" x="30" y="14" width="140" height="96" rx="14"/>
-  <rect class="clm-accent" x="44" y="28" width="112" height="6" rx="3"/>
-  <text class="clm-brand" x="100" y="58" text-anchor="middle"></text>
-  <circle class="clm-accent" cx="58" cy="82" r="8"/>
-  <circle class="clm-accent" cx="142" cy="82" r="8"/>
-  <rect class="clm-machine" x="84" y="108" width="32" height="14" rx="4"/>
-  <line class="clm-stream" x1="100" y1="122" x2="100" y2="184"/>
-  <path class="clm-glass-fill" d="M70 142H130L121 185H79Z"/>
-  <g clip-path="url(#clm-clip-ID)">
-    <rect class="clm-coffee" x="60" y="142" width="80" height="43"/>
-    <rect class="clm-foam" x="60" y="142" width="80" height="12"/>
-  </g>
-  <path class="clm-glass-line" d="M70 142H130L121 185H79Z"/>
-  <rect class="clm-machine" x="40" y="185" width="120" height="12" rx="6"/>
-  <path class="clm-steam" d="M88 132c-5-6 5-10 0-16"/>
-  <path class="clm-steam" d="M100 132c-5-6 5-10 0-16" style="animation-delay:.3s"/>
-  <path class="clm-steam" d="M112 132c-5-6 5-10 0-16" style="animation-delay:.6s"/>
-</svg>`;
-
+const hasDOM = () => typeof document !== "undefined";
+const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+const FOCUSABLE = "button:not([disabled])";
 let uid = 0;
 
 function ensureStyles() {
-  if (typeof document === "undefined" || document.getElementById("clm-styles")) return;
+  if (document.getElementById("clm-styles")) return;
   const style = document.createElement("style");
   style.id = "clm-styles";
   style.textContent = CSS;
@@ -110,173 +58,331 @@ function ensureStyles() {
 
 export class CoffeeLoader {
   constructor(options = {}) {
-    this.options = {
-      ...DEFAULTS,
-      ...options,
-      colors: { ...DEFAULTS.colors, ...(options.colors || {}) },
-    };
+    const o = { ...DEFAULTS, ...options };
+    o.colors = { ...LITHA_COLORS, ...(options.colors || {}) };
+    if (!DRINKS[o.drink]) o.drink = "espresso";
+    if (!TEXTS[o.lang]) o.lang = "fr";
+    this.options = o;
+    this._state = "idle";
+    this._finished = false;
+    this._progress = null; // null = unknown duration
+    this._timers = new Set();
     this._el = null;
-    this._level = 0;
-    this._timer = null;
-    this._msgIndex = 0;
-    this._prevFocus = null;
-    this._stopping = null;
   }
 
+  /** True while the modal is on screen (including its closing animation). */
   get isOpen() {
     return !!this._el;
   }
 
-  /** Ouvre la modale en mode indéterminé (durée inconnue). */
+  /** "idle" | "pending" | "open" | "closing" */
+  get state() {
+    return this._state;
+  }
+
+  /** Opens the modal in unknown-duration mode (after `showDelay`, if any). */
   start() {
-    if (this._el || typeof document === "undefined") return this;
-    ensureStyles();
-    const o = this.options;
-    const drink = DRINKS[o.drink] || DRINKS.espresso;
-    const id = ++uid;
-
-    const overlay = document.createElement("div");
-    overlay.className = "clm-overlay clm-indeterminate";
-    overlay.style.setProperty("--clm-z", o.zIndex);
-    overlay.style.setProperty("--clm-machine", o.colors.machine);
-    overlay.style.setProperty("--clm-accent", o.colors.accent);
-    overlay.style.setProperty("--clm-glass", o.colors.glass);
-    overlay.style.setProperty("--clm-bg", o.colors.background);
-    overlay.style.setProperty("--clm-text", o.colors.text);
-    overlay.style.setProperty("--clm-coffee", drink.coffee);
-    if (drink.foam) overlay.style.setProperty("--clm-foam", drink.foam);
-
-    overlay.innerHTML = `
-      <div class="clm-dialog" role="dialog" aria-modal="true" aria-labelledby="clm-title-${id}" tabindex="-1">
-        <h2 class="clm-title" id="clm-title-${id}"></h2>
-        ${SVG.replace(/ID/g, id)}
-        <p class="clm-status" role="status" aria-live="polite"></p>
-        <div class="clm-bar" role="progressbar" aria-labelledby="clm-title-${id}" aria-valuemin="0" aria-valuemax="100">
-          <div class="clm-bar-fill"></div>
-        </div>
-      </div>`;
-
-    overlay.querySelector(".clm-title").textContent = o.title;
-    overlay.querySelector(".clm-brand").textContent = String(o.brand ?? drink.label).toUpperCase();
-    overlay.querySelector(".clm-bar").removeAttribute("aria-valuenow");
-
-    if (o.dismissible) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "clm-close";
-      btn.textContent = o.closeLabel;
-      btn.addEventListener("click", () => this.stop({ immediate: true }));
-      overlay.querySelector(".clm-dialog").appendChild(btn);
-      this._onKey = (e) => e.key === "Escape" && this.stop({ immediate: true });
-    } else {
-      this._onKey = null;
-    }
-    // Focus piégé dans la modale (aucun élément focusable hors bouton Fermer)
-    this._onTab = (e) => {
-      if (e.key !== "Tab") return;
-      const btn = overlay.querySelector(".clm-close");
-      e.preventDefault();
-      (btn || overlay.querySelector(".clm-dialog")).focus();
-    };
-    document.addEventListener("keydown", this._onTab);
-    if (this._onKey) document.addEventListener("keydown", this._onKey);
-
-    this._prevFocus = document.activeElement;
-    document.body.appendChild(overlay);
-    this._el = overlay;
+    if (this._state !== "idle" || !hasDOM()) return this;
+    this._finished = false;
+    this._progress = null;
     this._stopping = null;
-    this._level = 0;
-    this._msgIndex = 0;
-    this._showMessage(o.messages[0] || "");
-    this._timer = setInterval(() => this._nextMessage(), o.messageInterval);
-    overlay.querySelector(".clm-dialog").focus();
-    requestAnimationFrame(() => overlay.classList.add("clm-open"));
+    this._state = "pending";
+    if (this.options.showDelay > 0) this._later(() => this._mount(), this.options.showDelay);
+    else this._mount();
     return this;
   }
 
-  /** Progression réelle de 0 à 100. Ouvre la modale si besoin. */
+  /** Real progress, 0 to 100. Starts the loader if needed; at 100 it closes by itself (autoStop). */
   setProgress(value) {
-    if (!this._el) this.start();
-    const v = Math.max(0, Math.min(100, Number(value) || 0));
-    const el = this._el;
-    el.classList.remove("clm-indeterminate");
-    this._level = v / 100;
-    el.style.setProperty("--clm-level", this._level);
-    el.style.setProperty("--clm-foam-level", v >= 100 ? 1 : 0);
-    const bar = el.querySelector(".clm-bar");
-    bar.setAttribute("aria-valuenow", Math.round(v));
-    bar.setAttribute("aria-valuetext", `${Math.round(v)} %`);
-    el.querySelector(".clm-bar-fill").style.width = `${v}%`;
-    if (v >= 100 && this.options.autoStop) this.stop();
+    if (this._finished || this._state === "closing") return this;
+    if (this._state === "idle") this.start();
+    this._progress = Math.max(0, Math.min(100, Number(value) || 0));
+    this._render();
+    if (this._progress >= 100 && this.options.autoStop) this.stop();
     return this;
   }
 
-  /** Change le message affiché (désactive la rotation automatique). */
+  /** Shows a fixed message (stops the rotation). */
   setMessage(text) {
-    clearInterval(this._timer);
-    this._showMessage(text);
+    this._fixedMessage = String(text);
+    clearInterval(this._rotation);
+    this._showMessage(this._fixedMessage);
     return this;
   }
 
-  /** Remplit le verre, affiche « prêt » puis ferme. Retourne une Promise. */
+  /**
+   * Finishes the coffee, shows "ready", then closes. Resolves once the modal is gone.
+   * A loader still waiting for its `showDelay` closes at once without ever showing.
+   */
   stop({ immediate = false } = {}) {
-    if (!this._el) return Promise.resolve();
     if (this._stopping) return this._stopping;
-    const el = this._el;
+    this._finished = true;
+    if (this._state === "idle") return Promise.resolve();
+    if (this._state === "pending") {
+      this._clearTimers();
+      this._state = "idle";
+      this._callDone();
+      return Promise.resolve();
+    }
+    this._state = "closing";
     const o = this.options;
-    clearInterval(this._timer);
-
-    el.classList.remove("clm-indeterminate");
-    el.classList.add("clm-done");
-    el.style.setProperty("--clm-level", 1);
-    el.style.setProperty("--clm-foam-level", 1);
-    el.querySelector(".clm-bar-fill").style.width = "100%";
-    const bar = el.querySelector(".clm-bar");
-    bar.setAttribute("aria-valuenow", 100);
-    bar.setAttribute("aria-valuetext", "100 %");
-    this._showMessage(o.readyMessage);
-
+    const wait = immediate ? 0 : Math.max(0, o.minDuration - (now() - this._shownAt));
     this._stopping = new Promise((resolve) => {
-      setTimeout(() => {
-        el.classList.remove("clm-open");
-        setTimeout(() => {
-          this._cleanup();
-          if (typeof o.onDone === "function") o.onDone();
-          resolve();
-        }, immediate ? 0 : 260);
-      }, immediate ? 0 : o.doneDelay);
+      this._resolveStop = resolve;
+      this._later(() => {
+        this._serve();
+        this._later(() => {
+          this._el?.classList.remove("clm-open");
+          this._later(() => {
+            this._teardown();
+            this._callDone();
+            resolve();
+          }, immediate ? 0 : 260);
+        }, immediate ? 0 : o.doneDelay);
+      }, wait);
     });
     return this._stopping;
   }
 
-  /** Supprime tout immédiatement (à utiliser au démontage d'un composant). */
+  /** Removes everything at once (component unmount). Pending stop() promises resolve; onDone is not called. */
   destroy() {
-    clearInterval(this._timer);
-    this._cleanup();
+    const resolve = this._resolveStop; // _teardown() forgets it
+    this._finished = true;
+    this._clearTimers();
+    this._teardown();
+    resolve?.();
+    this._stopping = null;
   }
 
-  _cleanup() {
-    if (this._onTab) document.removeEventListener("keydown", this._onTab);
-    if (this._onKey) document.removeEventListener("keydown", this._onKey);
-    if (this._el) this._el.remove();
-    this._el = null;
-    this._stopping = null;
-    if (this._prevFocus && this._prevFocus.focus) this._prevFocus.focus();
-    this._prevFocus = null;
+  /**
+   * Shows the loader while a promise (or async function) runs, then serves the coffee.
+   * Resolves with the task's value; on error the loader closes at once and the error is rethrown.
+   */
+  static async wrap(task, options) {
+    const loader = new CoffeeLoader(options).start();
+    try {
+      const value = await (typeof task === "function" ? task(loader) : task);
+      await loader.stop();
+      return value;
+    } catch (err) {
+      loader.destroy();
+      throw err;
+    }
+  }
+
+  /** Real progress over several tasks: the glass fills as each one settles. Resolves with all values. */
+  static async all(tasks, options) {
+    const loader = new CoffeeLoader({ ...options, autoStop: false });
+    let settled = 0;
+    loader.setProgress(0);
+    try {
+      const values = await Promise.all(
+        tasks.map((task) =>
+          Promise.resolve(typeof task === "function" ? task() : task).then((v) => {
+            loader.setProgress((++settled / tasks.length) * 100);
+            return v;
+          }),
+        ),
+      );
+      await loader.stop();
+      return values;
+    } catch (err) {
+      loader.destroy();
+      throw err;
+    }
+  }
+
+  // ---------- internals ----------
+
+  _later(fn, ms) {
+    const id = setTimeout(() => {
+      this._timers.delete(id);
+      fn();
+    }, ms);
+    this._timers.add(id);
+  }
+
+  _clearTimers() {
+    this._timers.forEach(clearTimeout);
+    this._timers.clear();
+    clearInterval(this._rotation);
+  }
+
+  _mount() {
+    ensureStyles();
+    const o = this.options;
+    const t = TEXTS[o.lang];
+    const drink = DRINKS[o.drink];
+    const id = ++uid;
+    this._messages = o.messages?.length ? o.messages : messagesFor(o.lang, o.tone, o.drink);
+    this._msgIndex = 0;
+    this._fixedMessage = null;
+
+    const el = document.createElement("div");
+    el.className = `clm-overlay clm-brewing${this._progress == null ? " clm-indeterminate" : ""}`;
+    const vars = {
+      "--clm-z": o.zIndex,
+      "--clm-machine": o.colors.machine,
+      "--clm-accent": o.colors.accent,
+      "--clm-ink": o.colors.ink,
+      "--clm-glass": o.colors.glass,
+      "--clm-bg": o.colors.background,
+      "--clm-text": o.colors.text,
+      "--clm-coffee": drink.coffee,
+      "--clm-fill": drink.fill,
+    };
+    if (drink.foam) vars["--clm-foam"] = drink.foam;
+    for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, String(v));
+
+    el.innerHTML = `
+      <div class="clm-dialog" role="dialog" aria-modal="true" aria-labelledby="clm-title-${id}" aria-describedby="clm-status-${id}" tabindex="-1">
+        <h2 class="clm-title" id="clm-title-${id}"></h2>
+        ${machineSVG(id, o.brand, drink.fill)}
+        <p class="clm-status" id="clm-status-${id}" role="status" aria-live="polite"></p>
+        <div class="clm-bar" role="progressbar" aria-labelledby="clm-title-${id}" aria-valuemin="0" aria-valuemax="100"><div class="clm-bar-fill"></div></div>
+        <div class="clm-actions"></div>
+      </div>`;
+    el.querySelector(".clm-title").textContent = o.title ?? t.title;
+    if (!o.beans) el.querySelector(".clm-falling").remove();
+
+    const actions = el.querySelector(".clm-actions");
+    this._soundOn = !!o.sound;
+    if (o.soundToggle && (globalThis.AudioContext || globalThis.webkitAudioContext)) {
+      const b = this._button(actions, "");
+      b.addEventListener("click", () => this._setSound(!this._soundOn));
+      this._soundButton = b;
+    }
+    if (o.dismissible) this._button(actions, o.closeLabel ?? t.close).addEventListener("click", () => this.stop({ immediate: true }));
+
+    this._onKey = (e) => {
+      if (e.key === "Escape" && o.dismissible) {
+        e.preventDefault();
+        this.stop({ immediate: true });
+      } else if (e.key === "Tab") {
+        // keep focus inside the modal: cycle through its buttons, or stay on the dialog
+        e.preventDefault();
+        const items = [...el.querySelectorAll(FOCUSABLE)];
+        if (!items.length) return el.querySelector(".clm-dialog").focus();
+        const i = items.indexOf(document.activeElement);
+        items[(i + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
+      }
+    };
+    document.addEventListener("keydown", this._onKey, true);
+
+    this._prevFocus = document.activeElement;
+    (o.container || document.body).appendChild(el);
+    this._el = el;
+    this._state = "open";
+    this._shownAt = now();
+    this._render();
+    this._showMessage(this._messages[0] ?? "");
+    if (this._messages.length > 1) this._rotation = setInterval(() => this._nextMessage(), o.messageInterval);
+    this._setSound(this._soundOn);
+    el.querySelector(".clm-dialog").focus();
+    const raf = globalThis.requestAnimationFrame ?? ((fn) => setTimeout(fn, 16));
+    raf(() => el.classList.add("clm-open"));
+  }
+
+  _button(parent, label) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "clm-btn";
+    b.textContent = label;
+    parent.appendChild(b);
+    return b;
+  }
+
+  _setSound(on) {
+    this._soundOn = on;
+    const t = TEXTS[this.options.lang];
+    if (this._soundButton) {
+      this._soundButton.setAttribute("aria-pressed", String(on));
+      this._soundButton.textContent = on ? `🔊 ${t.soundOn}` : `🔇 ${t.soundOff}`;
+    }
+    if (on) {
+      this._sound ??= createSound();
+      if (this._state === "open") this._sound?.pour();
+    } else {
+      this._sound?.stopPour();
+    }
+  }
+
+  /** Fills the glass to the brim, shows "ready", steam rises. */
+  _serve() {
+    const el = this._el;
+    if (!el) return;
+    clearInterval(this._rotation);
+    this._progress = 100;
+    this._done = true;
+    el.classList.remove("clm-indeterminate", "clm-brewing");
+    el.classList.add("clm-done");
+    this._render();
+    this._showMessage(this.options.readyMessage ?? TEXTS[this.options.lang].ready);
+    if (this._soundOn) {
+      this._sound?.stopPour();
+      this._sound?.ding();
+    }
+  }
+
+  _render() {
+    const el = this._el;
+    if (!el) return;
+    const p = this._progress;
+    const t = TEXTS[this.options.lang];
+    const bar = el.querySelector(".clm-bar");
+    const display = el.querySelector(".clm-display");
+    el.classList.toggle("clm-indeterminate", p == null);
+    if (p == null) {
+      bar.removeAttribute("aria-valuenow");
+      bar.removeAttribute("aria-valuetext");
+      display.textContent = "···";
+      return;
+    }
+    const n = Math.round(p);
+    el.style.setProperty("--clm-level", String(p / 100));
+    el.querySelector(".clm-bar-fill").style.width = `${p}%`;
+    bar.setAttribute("aria-valuenow", String(n));
+    bar.setAttribute("aria-valuetext", t.progress(n));
+    display.textContent = this._done ? "OK" : `${n}%`;
   }
 
   _showMessage(text) {
-    if (this._el) this._el.querySelector(".clm-status").textContent = text;
+    const s = this._el?.querySelector(".clm-status");
+    if (s) s.textContent = text;
   }
 
   _nextMessage() {
-    const list = this.options.messages;
-    if (!list.length) return;
-    this._msgIndex = (this._msgIndex + 1) % list.length;
-    this._showMessage(list[this._msgIndex]);
+    this._msgIndex = (this._msgIndex + 1) % this._messages.length;
+    this._showMessage(this._messages[this._msgIndex]);
+  }
+
+  _callDone() {
+    const fn = this.options.onDone;
+    if (typeof fn === "function") fn();
+  }
+
+  _teardown() {
+    clearInterval(this._rotation);
+    if (this._onKey) document.removeEventListener("keydown", this._onKey, true);
+    this._onKey = null;
+    this._sound?.close();
+    this._sound = null;
+    const had = this._el;
+    this._el?.remove();
+    this._el = null;
+    this._soundButton = null;
+    this._done = false;
+    this._state = "idle";
+    this._resolveStop = null;
+    // give focus back, unless the page moved it elsewhere meanwhile
+    const prev = this._prevFocus;
+    this._prevFocus = null;
+    if (had && prev?.isConnected && typeof prev.focus === "function" && (!document.activeElement || document.activeElement === document.body)) prev.focus();
   }
 }
 
 CoffeeLoader.drinks = Object.keys(DRINKS);
+CoffeeLoader.colors = LITHA_COLORS;
 
+export { DRINKS, TEXTS };
 export default CoffeeLoader;
