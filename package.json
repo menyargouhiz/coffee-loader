@@ -1,27 +1,79 @@
 {
-  "name": "hamroun-coffee-loader",
-  "version": "1.0.1",
-  "description": "Accessible, framework-agnostic coffee machine loading modal. Zero dependencies.",
+  "name": "litha-loader",
+  "version": "1.0.0",
+  "description": "Litha Espresso coffee-machine loading modal: a glass fills while your app loads. Accessible, framework-agnostic, zero dependencies.",
   "type": "module",
   "main": "./src/index.js",
   "module": "./src/index.js",
-  "types": "./src/index.d.ts",
+  "types": "./types/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.d.ts",
+      "types": "./types/index.d.ts",
       "default": "./src/index.js"
     },
+    "./react": {
+      "types": "./types/react.d.ts",
+      "default": "./src/react.js"
+    },
+    "./vue": {
+      "types": "./types/vue.d.ts",
+      "default": "./src/vue.js"
+    },
+    "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
+  "unpkg": "./dist/litha-loader.global.min.js",
+  "jsdelivr": "./dist/litha-loader.global.min.js",
   "files": [
     "src",
+    "dist",
+    "types",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/global.js"
+  ],
   "scripts": {
-    "prepublishOnly": "node -e \"import('./src/index.js').then(m=>{if(typeof m.CoffeeLoader!=='function')process.exit(1)})\""
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-timeout=20000",
+    "prepublishOnly": "npm run build && npm test"
   },
+  "peerDependencies": {
+    "react": ">=17",
+    "vue": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4"
+  },
+  "keywords": [
+    "loader",
+    "loading",
+    "progress",
+    "modal",
+    "spinner",
+    "coffee",
+    "espresso",
+    "litha",
+    "svg",
+    "accessible",
+    "a11y",
+    "vanilla-js",
+    "react",
+    "vue"
+  ],
+  "author": "hamroun02",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/menyargouhiz/coffee-loader.git"
@@ -32,19 +84,5 @@
   },
   "publishConfig": {
     "access": "public"
-  },
-  "keywords": [
-    "loader",
-    "loading",
-    "progress",
-    "modal",
-    "spinner",
-    "coffee",
-    "espresso",
-    "svg",
-    "accessible",
-    "vanilla-js"
-  ],
-  "author": "hamroun02",
-  "license": "MIT"
+  }
 }
