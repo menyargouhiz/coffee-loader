@@ -16,6 +16,8 @@ const DEFAULTS = {
   brand: "Litha", // nom de marque affiché en grand sur la machine
   brandSub: null, // sous-titre ; par défaut : le nom de la boisson
   readyMessage: "Votre café est prêt !",
+  loadingLabel: "Chargement…", // texte sous la barre (mode indéterminé) ; null pour masquer
+  showPercent: true, // affiche le pourcentage en mode progression
   messages: [
     "Mouture des grains…",
     "Chauffe de l’eau à 92 °C…",
@@ -65,6 +67,8 @@ const CSS = `
 .clm-bar{height:8px;border-radius:99px;overflow:hidden;background:rgba(127,127,127,.25)}
 .clm-bar-fill{height:100%;width:0;border-radius:99px;background:var(--clm-progress);transition:width .4s ease}
 .clm-indeterminate .clm-bar-fill{width:40%;animation:clm-slide 1.4s ease-in-out infinite}
+.clm-loading{display:flex;justify-content:space-between;margin-top:6px;font-size:.8rem;font-weight:600;color:var(--clm-text);opacity:.8;font-variant-numeric:tabular-nums}
+.clm-loading:empty{display:none}
 .clm-close{margin-top:14px;padding:8px 16px;border:2px solid var(--clm-machine);border-radius:10px;background:transparent;color:var(--clm-text);font:inherit;cursor:pointer}
 .clm-close:focus-visible{outline:3px solid var(--clm-accent);outline-offset:2px}
 @keyframes clm-fill{0%{transform:scaleY(0)}85%{transform:scaleY(1)}100%{transform:scaleY(1)}}
@@ -190,12 +194,14 @@ export class CoffeeLoader {
         <div class="clm-bar" role="progressbar" aria-labelledby="clm-title-${id}" aria-valuemin="0" aria-valuemax="100">
           <div class="clm-bar-fill"></div>
         </div>
+        <div class="clm-loading" aria-hidden="true"></div>
       </div>`;
 
     overlay.querySelector(".clm-title").textContent = o.title;
     overlay.querySelector(".clm-brand").textContent = String(o.brand ?? "");
     overlay.querySelector(".clm-sub").textContent = String(o.brandSub ?? drink.label).toUpperCase();
     overlay.querySelector(".clm-bar").removeAttribute("aria-valuenow");
+    overlay.querySelector(".clm-loading").textContent = o.loadingLabel ?? "";
 
     if (o.dismissible) {
       const btn = document.createElement("button");
@@ -262,6 +268,7 @@ export class CoffeeLoader {
     bar.setAttribute("aria-valuenow", Math.round(v));
     bar.setAttribute("aria-valuetext", `${Math.round(v)} %`);
     el.querySelector(".clm-bar-fill").style.width = `${v}%`;
+    this._showLoading(v);
     if (v >= 100 && this.options.autoStop) this.stop();
     return this;
   }
@@ -289,6 +296,7 @@ export class CoffeeLoader {
     const bar = el.querySelector(".clm-bar");
     bar.setAttribute("aria-valuenow", 100);
     bar.setAttribute("aria-valuetext", "100 %");
+    this._showLoading(100);
     this._showMessage(o.readyMessage);
 
     this._stopping = new Promise((resolve) => {
@@ -318,6 +326,21 @@ export class CoffeeLoader {
     this._stopping = null;
     if (this._prevFocus && this._prevFocus.focus) this._prevFocus.focus();
     this._prevFocus = null;
+  }
+
+  _showLoading(value) {
+    if (!this._el) return;
+    const o = this.options;
+    const label = o.loadingLabel ?? "";
+    const pct = o.showPercent ? `${Math.round(value)} %` : "";
+    const el = this._el.querySelector(".clm-loading");
+    el.textContent = "";
+    if (!label && !pct) return;
+    const a = document.createElement("span");
+    a.textContent = label;
+    const b = document.createElement("span");
+    b.textContent = pct;
+    el.append(a, b);
   }
 
   _showMessage(text) {

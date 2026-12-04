@@ -59,6 +59,8 @@ await loader.stop(); // retourne une Promise, résolue une fois la modale fermé
 | `messages` | 4 messages | Messages affichés en rotation |
 | `messageInterval` | `4000` | Durée entre deux messages (ms) |
 | `readyMessage` | `"Votre café est prêt !"` | Message final |
+| `loadingLabel` | `"Chargement…"` | Texte sous la barre de progression (`null` pour le masquer) |
+| `showPercent` | `true` | Affiche le pourcentage (ex. `60 %`) en mode progression |
 | `doneDelay` | `1200` | Durée d'affichage du café prêt avant fermeture (ms) |
 | `autoStop` | `true` | Ferme à 100 % |
 | `dismissible` | `false` | Ajoute un bouton « Fermer » et la touche Échap |

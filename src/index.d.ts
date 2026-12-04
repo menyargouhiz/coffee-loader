@@ -16,6 +16,10 @@ export interface CoffeeLoaderOptions {
   brandSub?: string | null;
   tilt?: boolean;
   readyMessage?: string;
+  /** Text under the progress bar ("Chargement…"); null hides it. */
+  loadingLabel?: string | null;
+  /** Show the percentage in progress mode. */
+  showPercent?: boolean;
   messages?: string[];
   messageInterval?: number;
   doneDelay?: number;
